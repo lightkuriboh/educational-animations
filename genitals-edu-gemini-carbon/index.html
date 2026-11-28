@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F5EFE4" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta
+      name="description"
+      content="Interactive 3D biomedical atlas of human external genital embryology, homology, maturation, internal gonadal anatomy, and hemodynamic physiology in Frank H. Netter clinical style."
+    />
+    <title>External Genital Homology &amp; Morphogenesis · Netter Anatomical Edition</title>
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <div class="atlas-shell">
+      <!-- Top Clinical Plate Header -->
+      <header class="plate-header">
+        <div class="plate-brand">
+          <span class="plate-badge" id="ui-plate-badge" aria-hidden="true">PLATE 356–366</span>
+          <div class="plate-titles">
+            <h1 id="ui-app-title">External Genital Homology &amp; Morphogenesis</h1>
+            <p id="ui-app-subtitle" class="plate-subtitle">
+              Netter Clinical Atlas Edition · Plates 356–366 &amp; Langman Embryology
+            </p>
+          </div>
+        </div>
+
+        <div class="header-actions toolbar" role="group" aria-label="Atlas global controls">
+          <!-- Karyotype Switcher -->
+          <div class="segmented-group" role="group" aria-label="Chromosomal sex">
+            <button type="button" id="btn-sex-xy" class="seg-btn is-active" aria-pressed="true">
+              <span class="karyo-dot xy-dot" aria-hidden="true"></span>
+              <span id="ui-sex-xy">46,XY Male</span>
+            </button>
+            <button type="button" id="btn-sex-xx" class="seg-btn" aria-pressed="false">
+              <span class="karyo-dot xx-dot" aria-hidden="true"></span>
+              <span id="ui-sex-xx">46,XX Female</span>
+            </button>
+          </div>
+
+          <!-- Dual Rendering Mode Switcher -->
+          <div class="segmented-group" role="group" aria-label="Rendering mode">
+            <button type="button" id="btn-mode-netter" class="seg-btn is-active" aria-pressed="true">
+              <span id="ui-mode-netter">Netter Clinical Atlas</span>
+            </button>
+            <button type="button" id="btn-mode-clay" class="seg-btn" aria-pressed="false">
+              <span id="ui-mode-clay">Embryology Clay</span>
+            </button>
+          </div>
+
+          <!-- Language Switcher (EN / VI) -->
+          <div class="segmented-group lang-group" role="group" aria-label="Language">
+            <button type="button" id="btn-lang-en" class="seg-btn is-active" aria-pressed="true">EN</button>
+            <button type="button" id="btn-lang-vi" class="seg-btn" aria-pressed="false">VI</button>
+          </div>
+
+          <!-- Expandable Full Atlas Modal Trigger (especially handy on mobile/tablet & wide comparison) -->
+          <button
+            type="button"
+            id="btn-open-atlas-modal"
+            class="atlas-modal-btn"
+            command="show-modal"
+            commandfor="atlas-dialog"
+          >
+            <span id="ui-open-atlas-sheet">Clinical Atlas &amp; Homology Suite</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace: 3D Lithotomy Stage + Pedagogical Side Dock -->
+      <main class="atlas-workspace">
+        <section class="viewport-stage" aria-label="Interactive 3D anatomical viewport">
+          <canvas id="anatomy-canvas"></canvas>
+
+          <!-- SVG Leader Lines + Bilateral 3D-Projected Netter Callout Labels -->
+          <svg id="callout-svg" class="callout-svg" aria-hidden="true"></svg>
+          <div id="callout-layer" class="callout-layer" aria-label="Anatomical leader callouts"></div>
+
+          <!-- Top Floating Bar: Camera & Callout Chips + Live Biometrics (Flowing cleanly without overlap) -->
+          <div class="viewport-top-bar">
+            <div class="hud-top-left toolbar">
+              <button type="button" class="chip-btn is-active" data-cam="lithotomy" id="ui-cam-lithotomy">
+                Lithotomy
+              </button>
+              <button type="button" class="chip-btn" data-cam="oblique" id="ui-cam-oblique">
+                3/4 Relief
+              </button>
+              <button type="button" class="chip-btn" data-cam="perineal" id="ui-cam-perineal">
+                Perineal
+              </button>
+              <button type="button" class="chip-btn" data-cam="gonadal" id="ui-cam-gonadal">
+                Gonadal Close-Up
+              </button>
+              <span class="hud-sep" aria-hidden="true"></span>
+              <button type="button" class="chip-btn" id="btn-cycle-labels" aria-label="Toggle callout density">
+                <span id="ui-labels-label">Callouts</span>: <strong id="ui-labels-mode">Key</strong>
+              </button>
+            </div>
+
+            <div class="hud-top-right">
+              <div class="biometric-pill" id="biometric-readout">
+                <div class="bio-item">
+                  <span class="bio-label" id="ui-metric-length">Organ Length</span>
+                  <strong class="bio-val" id="val-phallus-length">9.3 cm</strong>
+                </div>
+                <div class="bio-item" id="bio-testis-wrap">
+                  <span class="bio-label" id="ui-metric-testis">Testis Volume (each)</span>
+                  <strong class="bio-val" id="val-testis-vol">20.1 mL</strong>
+                </div>
+              </div>
+
+              <div class="clay-legend" id="clay-legend" hidden>
+                <p class="clay-legend-title" id="ui-clay-legend-title">Primordial Homology Legend</p>
+                <ul id="clay-legend-list" class="clay-legend-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Floating Stack: Scrotal Inspector Card + Morphogenesis Dock (Never overlaps!) -->
+          <div class="viewport-bottom-stack" id="viewport-bottom-stack">
+            <aside class="scrotal-inspector-card" id="scrotal-card" aria-labelledby="ui-scrotal-title">
+              <div class="scrotal-card-head">
+                <h2 id="ui-scrotal-title">Scrotal Wall Opacity &amp; Internal Inspector</h2>
+                <output id="val-scrotal-opacity" for="slider-scrotal-opacity" class="pill-output">100%</output>
+              </div>
+              <div class="slider-row">
+                <label for="slider-scrotal-opacity" class="sr-only" id="ui-scrotal-opacity-label">
+                  Scrotal Wall Opacity
+                </label>
+                <input
+                  type="range"
+                  id="slider-scrotal-opacity"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="100"
+                  aria-valuetext="100% Opaque"
+                />
+              </div>
+              <div class="preset-chips toolbar" role="group" aria-label="Scrotal opacity presets">
+                <button type="button" class="chip-btn is-active" data-scrotal="opaque" id="ui-preset-opaque">
+                  Opaque
+                </button>
+                <button type="button" class="chip-btn" data-scrotal="translucent" id="ui-preset-translucent">
+                  Translucent
+                </button>
+                <button type="button" class="chip-btn" data-scrotal="ghost" id="ui-preset-ghost">
+                  Ghost
+                </button>
+                <button type="button" class="chip-btn" data-scrotal="cutaway" id="ui-preset-cutaway">
+                  Cutaway
+                </button>
+              </div>
+            </aside>
+
+            <!-- Bottom Morphogenesis Timeline & Hemodynamic Arousal Scrubber Dock -->
+            <section class="controls-dock" id="controls-dock" aria-label="Morphogenesis and physiology controls">
+              <!-- Row 1: Developmental Timeline Scrubber -->
+              <div class="dock-block">
+                <div class="dock-header-row">
+                  <div class="dock-title-group">
+                    <button type="button" id="btn-play-morph" class="play-btn" aria-label="Play Morphogenesis">
+                      <span id="play-icon" aria-hidden="true">▶</span>
+                      <span id="ui-play-morph">Play Morphogenesis</span>
+                    </button>
+                    <label for="slider-stage" id="ui-timeline-label" class="dock-label">Developmental Stage</label>
+                  </div>
+                  <output id="val-stage-title" for="slider-stage" class="stage-readout">
+                    Post-Pubertal Adult
+                  </output>
+                </div>
+
+                <input
+                  type="range"
+                  id="slider-stage"
+                  min="0"
+                  max="1000"
+                  step="1"
+                  value="1000"
+                  aria-valuetext="Post-Pubertal Adult"
+                />
+
+                <div class="milestone-ticks" id="milestone-ticks" role="group" aria-label="Gestational milestones"></div>
+              </div>
+
+              <!-- Row 2: Physiological Arousal (NO -> cGMP Vasocongestion, 0-100%) & Fine Homology Continuum -->
+              <div class="dock-split-row">
+                <div class="dock-block arousal-block">
+                  <div class="dock-header-row">
+                    <label for="slider-arousal" id="ui-arousal-label" class="dock-label">
+                      Physiological Arousal (NO → cGMP)
+                    </label>
+                    <output id="val-arousal-state" for="slider-arousal" class="arousal-readout">
+                      0% · Resting / Flaccid
+                    </output>
+                  </div>
+                  <input
+                    type="range"
+                    id="slider-arousal"
+                    class="arousal-slider"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="0"
+                    aria-valuetext="0% Resting"
+                  />
+                </div>
+
+                <div class="dock-block continuum-block">
+                  <div class="dock-header-row">
+                    <label for="slider-sex-continuum" id="ui-sex-continuum-label" class="dock-label">
+                      Homology Morph Continuum (XX ↔ XY)
+                    </label>
+                    <output id="val-sex-continuum" for="slider-sex-continuum" class="pill-output">46,XY</output>
+                  </div>
+                  <input
+                    type="range"
+                    id="slider-sex-continuum"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="100"
+                    aria-valuetext="46,XY Male"
+                  />
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Right-Hand Desktop Pedagogical Suite -->
+        <aside class="pedagogy-sidebar" aria-label="Anatomical and embryological reference suite">
+          <div class="tabs-container">
+            <div
+              class="tablist scroller"
+              role="tablist"
+              focusgroup="tablist nomemory"
+              aria-label="Pedagogical reference panels"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="tab-inspector"
+                aria-selected="true"
+                focusgroupstart
+                data-panel="panel-inspector"
+              >
+                <span id="ui-tab-inspector">Inspector</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-homology"
+                aria-selected="false"
+                data-panel="panel-homology"
+              >
+                <span id="ui-tab-homology">Homology (5)</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-endocrine"
+                aria-selected="false"
+                data-panel="panel-endocrine"
+              >
+                <span id="ui-tab-endocrine">Endocrine</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-clinical"
+                aria-selected="false"
+                data-panel="panel-clinical"
+              >
+                <span id="ui-tab-clinical">Clinical (7)</span>
+              </button>
+            </div>
+
+            <div class="tabpanels-stack">
+              <!-- Panel 1: Structure Inspector & Stage Summary -->
+              <div role="tabpanel" id="panel-inspector" aria-labelledby="tab-inspector" tabindex="0">
+                <div class="tabpanel-inner">
+                  <div class="stage-banner" id="sidebar-stage-banner">
+                    <h2 id="sidebar-stage-heading">Post-Pubertal Adult</h2>
+                    <p id="sidebar-stage-summary"></p>
+                  </div>
+
+                  <article class="structure-card" id="inspector-detail-card">
+                    <!-- Populated dynamically on structure hover/selection -->
+                  </article>
+                </div>
+              </div>
+
+              <!-- Panel 2: Interactive 5-Row Homology Matrix -->
+              <div role="tabpanel" id="panel-homology" aria-labelledby="tab-homology" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <div
+                    tabindex="0"
+                    role="region"
+                    aria-labelledby="homology-caption-side"
+                    class="table-wrapper"
+                    id="side-table-wrapper"
+                  >
+                    <table class="homology-table" id="homology-table-side">
+                      <caption id="homology-caption-side" class="table-caption">
+                        Embryological Primordia &amp; Post-Pubertal Male/Female Homologues
+                      </caption>
+                      <thead>
+                        <tr>
+                          <th scope="col" class="th-primordium">Week 7 Primordium</th>
+                          <th scope="col" class="th-male">46,XY Male Derivative</th>
+                          <th scope="col" class="th-female">46,XX Female Derivative</th>
+                          <th scope="col" class="th-signal">Inductive Driver</th>
+                        </tr>
+                      </thead>
+                      <tbody id="homology-tbody-side"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 3: Endocrine Cascade -->
+              <div role="tabpanel" id="panel-endocrine" aria-labelledby="tab-endocrine" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <div id="endocrine-list-side" class="cards-stack"></div>
+                </div>
+              </div>
+
+              <!-- Panel 4: Clinical Correlates -->
+              <div role="tabpanel" id="panel-clinical" aria-labelledby="tab-clinical" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <div id="clinical-list-side" class="cards-stack"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Light-Dismiss Native Modal Dialog for Mobile Drawer & Full-Width Atlas Comparison -->
+    <dialog id="atlas-dialog" closedby="any" aria-labelledby="atlas-dialog-title">
+      <div class="dialog-shell">
+        <header class="dialog-header">
+          <h1 id="atlas-dialog-title">Clinical Atlas &amp; Homology Reference</h1>
+          <form method="dialog">
+            <button type="submit" class="close-btn" id="ui-close-dialog" autofocus>Close</button>
+          </form>
+        </header>
+
+        <div class="dialog-body">
+          <section class="dialog-section" aria-labelledby="homology-caption-modal">
+            <div
+              tabindex="0"
+              role="region"
+              aria-labelledby="homology-caption-modal"
+              class="table-wrapper"
+            >
+              <table class="homology-table" id="homology-table-modal">
+                <caption id="homology-caption-modal" class="table-caption">
+                  Embryological Primordia &amp; Post-Pubertal Male/Female Homologues
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="th-primordium">Week 7 Primordium</th>
+                    <th scope="col" class="th-male">46,XY Male Derivative</th>
+                    <th scope="col" class="th-female">46,XX Female Derivative</th>
+                    <th scope="col" class="th-signal">Inductive Driver</th>
+                  </tr>
+                </thead>
+                <tbody id="homology-tbody-modal"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="dialog-two-col">
+            <section class="dialog-section">
+              <h2 id="modal-endocrine-heading" class="section-heading">Endocrine Inductive Cascade</h2>
+              <div id="endocrine-list-modal" class="cards-stack"></div>
+            </section>
+
+            <section class="dialog-section">
+              <h2 id="modal-clinical-heading" class="section-heading">Clinical &amp; Surgical Correlates</h2>
+              <div id="clinical-list-modal" class="cards-stack"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

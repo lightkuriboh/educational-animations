@@ -1,0 +1,18 @@
+{
+  "name": "External Genital Homology & Morphogenesis (Netter Edition)",
+  "short_name": "Genital Atlas 3D",
+  "description": "Interactive zero-build 3D biomedical atlas of human external genital embryology, homology, maturation, internal gonadal structures, and hemodynamic physiology.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4EDE0",
+  "theme_color": "#F5EFE4",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

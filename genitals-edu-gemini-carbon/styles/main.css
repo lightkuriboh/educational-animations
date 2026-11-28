@@ -1,0 +1,1321 @@
+/* ==========================================================================
+ * External Genital Homology & Morphogenesis — Netter Clinical Atlas Edition
+ * Warm Vellum Parchment, Venetian Crimson, Sepia Gouache & Responsive PWA UI
+ * ========================================================================== */
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+:root {
+  /* Netter Clinical Atlas Palette */
+  --parchment-light: #faf6ee;
+  --parchment-surface: #f4ede0;
+  --parchment-card: #fdfaf4;
+  --parchment-deep: #e7dcc8;
+  --border-sepia: #d3c2aa;
+  --border-strong: #b69f82;
+
+  --ink-primary: #261b17;
+  --ink-secondary: #56433a;
+  --ink-muted: #786257;
+
+  --crimson: #8f2431;
+  --crimson-hover: #731b26;
+  --crimson-soft: #f5e2e4;
+  --venous-slate: #315482;
+  --ochre-gold: #b57b1e;
+
+  /* Form-factor target sizing (WCAG 2.5.8 desktop 24px -> WCAG 2.5.5 touch 44px) */
+  --target-size: 26px;
+
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-plate: 0 6px 24px rgb(46 28 16 / 0.10), 0 1px 3px rgb(46 28 16 / 0.08);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  block-size: 100%;
+  background: var(--parchment-surface);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background: var(--parchment-surface);
+  overflow-wrap: break-word;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+p,
+li {
+  text-wrap: pretty;
+  margin: 0;
+}
+
+img,
+video,
+svg {
+  max-inline-size: 100%;
+}
+
+/* Minimum Accessible Hit Targets */
+:where(
+    button,
+    select,
+    textarea,
+    input:not([type="checkbox"], [type="radio"]),
+    [role="button"],
+    [role="tab"]
+  ) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+  font-family: inherit;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+:where(.toolbar > :not(button, input, select, textarea, a, [role="button"], label)) {
+  min-inline-size: 0;
+}
+
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+ * Application Shell & Header
+ * ========================================================================== */
+
+.atlas-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.plate-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.55rem max(0.9rem, env(safe-area-inset-right, 0px)) 0.55rem max(0.9rem, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, #fcf9f2 0%, #f1e8d8 100%);
+  border-block-end: 1px solid var(--border-sepia);
+  z-index: 20;
+}
+
+.plate-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-inline-size: 0;
+}
+
+.plate-badge {
+  flex: none;
+  padding: 0.22rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--crimson);
+  background: var(--crimson-soft);
+  border: 1px solid rgb(143 36 49 / 0.28);
+  border-radius: 4px;
+}
+
+.plate-titles {
+  min-inline-size: 0;
+}
+
+.plate-titles h1 {
+  font-size: clamp(0.98rem, 0.85rem + 0.45vw, 1.32rem);
+  line-height: 1.18;
+  color: var(--ink-primary);
+}
+
+.plate-subtitle {
+  font-size: clamp(0.72rem, 0.68rem + 0.15vw, 0.82rem);
+  color: var(--ink-secondary);
+}
+
+.segmented-group {
+  display: inline-flex;
+  background: var(--parchment-deep);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-sepia);
+}
+
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.seg-btn:hover {
+  color: var(--ink-primary);
+}
+
+.seg-btn.is-active,
+.seg-btn[aria-pressed="true"] {
+  background: var(--parchment-card);
+  color: var(--crimson);
+  box-shadow: 0 1px 2px rgb(38 27 23 / 0.12);
+}
+
+.seg-btn:focus-visible,
+.chip-btn:focus-visible,
+.play-btn:focus-visible,
+.atlas-modal-btn:focus-visible,
+.close-btn:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+
+.karyo-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+}
+
+.xy-dot {
+  background: var(--venous-slate);
+}
+
+.xx-dot {
+  background: var(--crimson);
+}
+
+.atlas-modal-btn {
+  padding: 0.34rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--crimson);
+  background: var(--crimson);
+  color: #fff;
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.atlas-modal-btn:hover {
+  background: var(--crimson-hover);
+}
+
+/* ==========================================================================
+ * Main Workspace Layout (Desktop 2-Column -> Mobile Full-Bleed Viewport)
+ * ========================================================================== */
+
+.atlas-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 410px;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.viewport-stage {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+#anatomy-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#anatomy-canvas:active {
+  cursor: grabbing;
+}
+
+/* ==========================================================================
+ * Bilateral 3D-Projected Netter Leader-Line Callouts
+ * ========================================================================== */
+
+.callout-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.leader-line {
+  fill: none;
+  stroke: rgb(62 42 34 / 0.58);
+  stroke-width: 1.15;
+  transition: stroke 0.15s, stroke-width 0.15s;
+}
+
+.leader-line.is-active {
+  stroke: var(--crimson);
+  stroke-width: 2;
+}
+
+.leader-dot {
+  fill: var(--parchment-card);
+  stroke: var(--ink-primary);
+  stroke-width: 1.4;
+}
+
+.leader-dot.is-active {
+  fill: var(--crimson);
+  stroke: #fff;
+}
+
+.callout-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.callout-pill {
+  position: absolute;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  max-inline-size: min(210px, 42vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.16rem 0.48rem;
+  min-block-size: 24px;
+  border-radius: 4px;
+  border: 1px solid rgb(182 159 130 / 0.72);
+  background: rgb(253 250 244 / 0.90);
+  backdrop-filter: blur(4px);
+  color: var(--ink-primary);
+  font-size: 0.73rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(38 27 23 / 0.08);
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.callout-pill.side-left {
+  text-align: right;
+}
+
+.callout-pill.side-right {
+  text-align: left;
+}
+
+.callout-pill.is-internal {
+  border-style: dashed;
+  border-color: rgb(49 84 130 / 0.6);
+}
+
+.callout-pill:hover,
+.callout-pill.is-active {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #fff;
+  z-index: 8;
+}
+
+/* ==========================================================================
+ * Viewport Floating Top Bar & Bottom Stack (Collision-Free Flex Flow!)
+ * ========================================================================== */
+
+.viewport-top-bar {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.45rem;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.hud-top-left {
+  pointer-events: auto;
+  min-inline-size: 0;
+}
+
+.hud-top-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  margin-inline-start: auto;
+  pointer-events: none;
+}
+
+.viewport-bottom-stack {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: max(0.6rem, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-sep {
+  inline-size: 1px;
+  block-size: 18px;
+  background: var(--border-strong);
+}
+
+.chip-btn {
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-sepia);
+  background: rgb(253 250 244 / 0.88);
+  backdrop-filter: blur(6px);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.chip-btn.is-active {
+  background: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--parchment-light);
+}
+
+.biometric-pill {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.36rem 0.7rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-sepia);
+  background: rgb(253 250 244 / 0.88);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-plate);
+}
+
+.bio-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.bio-label {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.bio-val {
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--crimson);
+}
+
+.clay-legend {
+  pointer-events: auto;
+  padding: 0.5rem 0.68rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-sepia);
+  background: rgb(253 250 244 / 0.94);
+  box-shadow: var(--shadow-plate);
+}
+
+.clay-legend-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  margin-block-end: 0.32rem;
+}
+
+.clay-legend-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.clay-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.73rem;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.clay-swatch {
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.scrotal-inspector-card {
+  pointer-events: auto;
+  inline-size: min(305px, 100%);
+  padding: 0.5rem 0.68rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-sepia);
+  background: rgb(253 250 244 / 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-plate);
+}
+
+.scrotal-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.15rem;
+}
+
+.scrotal-card-head h2 {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.pill-output {
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--venous-slate);
+  background: rgb(49 84 130 / 0.10);
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+ * Bottom Morphogenesis & Physiological Arousal Dock
+ * ========================================================================== */
+
+.controls-dock {
+  pointer-events: auto;
+  inline-size: 100%;
+  padding: 0.58rem 0.82rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-sepia);
+  background: rgb(253 250 244 / 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-plate);
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.dock-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.dock-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid var(--crimson);
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.play-btn:hover {
+  background: var(--crimson);
+  color: #fff;
+}
+
+.dock-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.stage-readout,
+.arousal-readout {
+  font-size: 0.76rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--crimson);
+}
+
+.milestone-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-block-start: -0.15rem;
+}
+
+.milestone-btn {
+  padding: 0.12rem 0.42rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.71rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.milestone-btn:hover {
+  background: var(--parchment-deep);
+  color: var(--ink-primary);
+}
+
+.milestone-btn.is-active {
+  border-color: rgb(143 36 49 / 0.35);
+  background: var(--crimson-soft);
+  color: var(--crimson);
+}
+
+.dock-split-row {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 0.9rem;
+  padding-block-start: 0.25rem;
+  border-block-start: 1px solid rgb(211 194 170 / 0.55);
+}
+
+/* ==========================================================================
+ * Brand-Consistent Native Range Slider (Separated WebKit & Firefox Rules)
+ * Track contrast >= 3:1 against #FDFAF4 card surface (#9C8770 = 3.28:1)
+ * ========================================================================== */
+
+input[type="range"] {
+  --slider-track-size: 0.44rem;
+  --slider-thumb-size: 1.15rem;
+  --slider-track-radius: 999px;
+  --slider-thumb-radius: 50%;
+  --slider-track-color: #9a856f;
+  --slider-fill-color: var(--venous-slate);
+  --slider-thumb-color: var(--slider-fill-color);
+  --slider-direction: to right;
+
+  &:dir(rtl) {
+    --slider-direction: to left;
+  }
+
+  --attr-min: attr(min type(<number>), 0);
+  --attr-max: attr(max type(<number>), 100);
+  --control-value: attr(value type(<number>), 50);
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 1.85rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].arousal-slider {
+  --slider-fill-color: var(--crimson);
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  input[type="range"] {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+      (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+/* WebKit / Blink */
+input[type="range"]::-webkit-slider-runnable-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: linear-gradient(
+    var(--slider-direction),
+    var(--slider-fill-color) var(--slider-progress),
+    var(--slider-track-color) var(--slider-progress)
+  );
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+  border: 2px solid var(--parchment-card);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 4px rgb(38 27 23 / 0.32);
+}
+
+/* Firefox */
+input[type="range"]::-moz-range-track {
+  block-size: var(--slider-track-size);
+  border: 0;
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-track-color);
+}
+
+input[type="range"]::-moz-range-progress {
+  block-size: var(--slider-track-size);
+  border-radius: var(--slider-track-radius);
+  background: var(--slider-fill-color);
+}
+
+input[type="range"]::-moz-range-thumb {
+  inline-size: var(--slider-thumb-size);
+  block-size: var(--slider-thumb-size);
+  border: 2px solid var(--parchment-card);
+  border-radius: var(--slider-thumb-radius);
+  background: var(--slider-thumb-color);
+  box-shadow: 0 1px 4px rgb(38 27 23 / 0.32);
+}
+
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--slider-fill-color);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+ * Right-Hand Pedagogical Sidebar & Accessible Tablist
+ * ========================================================================== */
+
+.pedagogy-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  background: var(--parchment-light);
+  border-inline-start: 1px solid var(--border-sepia);
+}
+
+.tabs-container {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.tablist {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: 1.5rem;
+  scrollbar-width: none;
+  background: var(--parchment-surface);
+  border-block-end: 1px solid var(--border-sepia);
+}
+
+.tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.scroller {
+  --fade-size: 1.75rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+
+  &:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+[role="tab"] {
+  flex: none;
+  scroll-snap-align: start;
+  position: relative;
+  padding: 0.62rem 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+[role="tab"]:hover {
+  color: var(--ink-primary);
+}
+
+[role="tab"][aria-selected="true"] {
+  color: var(--crimson);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--crimson);
+  }
+}
+
+.tabpanels-stack {
+  display: grid;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.tabpanels-stack > [role="tabpanel"] {
+  grid-area: 1 / 1;
+}
+
+/* Styles placed on child wrapper inside tabpanel so hidden="until-found" leaves zero empty strip */
+.tabpanel-inner {
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* ==========================================================================
+ * Inspector Card, Endocrine Cascade & Clinical Correlate Cards
+ * ========================================================================== */
+
+.stage-banner {
+  padding: 0.72rem 0.82rem;
+  border-radius: var(--radius-md);
+  background: var(--parchment-surface);
+  border: 1px solid var(--border-sepia);
+}
+
+.stage-banner h2 {
+  font-size: 0.96rem;
+  color: var(--crimson);
+  margin-block-end: 0.28rem;
+}
+
+.stage-banner p {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.structure-card {
+  padding: 0.88rem;
+  border-radius: var(--radius-md);
+  background: var(--parchment-card);
+  border: 1px solid var(--border-sepia);
+  box-shadow: 0 2px 8px rgb(38 27 23 / 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.struct-header {
+  border-block-end: 1px solid var(--parchment-deep);
+  padding-block-end: 0.5rem;
+}
+
+.struct-primordium-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  margin-block-end: 0.22rem;
+}
+
+.struct-title {
+  font-size: 1.08rem;
+  color: var(--ink-primary);
+}
+
+.struct-latin {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--crimson);
+}
+
+.struct-field h3 {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-block-end: 0.18rem;
+}
+
+.struct-field p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-primary);
+}
+
+.cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.ref-card {
+  padding: 0.78rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--parchment-card);
+  border: 1px solid var(--border-sepia);
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.ref-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ref-badge {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 0.14rem 0.46rem;
+  border-radius: 4px;
+  background: var(--parchment-deep);
+  color: var(--ink-primary);
+}
+
+.ref-card h3 {
+  font-size: 0.94rem;
+  color: var(--ink-primary);
+}
+
+.ref-card p {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--ink-secondary);
+}
+
+.jump-3d-btn {
+  align-self: flex-start;
+  margin-block-start: 0.2rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid rgb(143 36 49 / 0.35);
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jump-3d-btn:hover {
+  background: var(--crimson);
+  color: #fff;
+}
+
+/* ==========================================================================
+ * Responsive 5-Row Homology Matrix (@container Stacked Cards on Narrow Widths)
+ * ========================================================================== */
+
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-sepia);
+  background: var(--parchment-card);
+}
+
+.table-wrapper:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+}
+
+.table-caption {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-weight: 650;
+  font-size: 0.92rem;
+  color: var(--ink-primary);
+  background: var(--parchment-surface);
+  border-block-end: 1px solid var(--border-sepia);
+}
+
+.homology-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.79rem;
+  --label-2: "46,XY Male";
+  --label-3: "46,XX Female";
+  --label-4: "Inductive Driver";
+}
+
+.homology-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.homology-table thead th {
+  padding: 0.55rem 0.68rem;
+  text-align: left;
+  background: #ede2cf;
+  color: var(--ink-primary);
+  font-weight: 700;
+  border-block-end: 1px solid var(--border-strong);
+}
+
+.homology-table tbody tr {
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+
+.homology-table tbody tr:hover,
+.homology-table tbody tr.is-highlighted {
+  background: var(--crimson-soft);
+}
+
+.homology-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding: 0.58rem 0.68rem;
+  text-align: left;
+  vertical-align: top;
+  background: var(--parchment-card);
+  color: var(--ink-primary);
+  font-weight: 700;
+  border-block-end: 1px solid var(--parchment-deep);
+}
+
+.homology-table tbody tr:hover th,
+.homology-table tbody tr.is-highlighted th {
+  background: #f3dcdf;
+}
+
+.homology-table td {
+  padding: 0.58rem 0.68rem;
+  vertical-align: top;
+  line-height: 1.42;
+  color: var(--ink-secondary);
+  border-block-end: 1px solid var(--parchment-deep);
+}
+
+@container (width < 560px) {
+  .homology-table,
+  .homology-table caption,
+  .homology-table thead,
+  .homology-table tbody,
+  .homology-table tr,
+  .homology-table th,
+  .homology-table td {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .homology-table thead {
+    display: none;
+  }
+
+  .homology-table tbody tr {
+    margin: 0.55rem;
+    border: 1px solid var(--border-sepia);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .homology-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--parchment-surface);
+    border-block-end: 1px solid var(--border-sepia);
+  }
+
+  .homology-table td {
+    padding: 0.45rem 0.68rem;
+  }
+
+  .homology-table td:nth-child(2)::before {
+    content: var(--label-2) ": ";
+    font-weight: 700;
+    color: var(--venous-slate);
+  }
+
+  .homology-table td:nth-child(3)::before {
+    content: var(--label-3) ": ";
+    font-weight: 700;
+    color: var(--crimson);
+  }
+
+  .homology-table td:nth-child(4)::before {
+    content: var(--label-4) ": ";
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+}
+
+/* ==========================================================================
+ * Native Modal Dialog (Light Dismiss & Scroll Containment)
+ * ========================================================================== */
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(32 20 15 / 0.52);
+  backdrop-filter: blur(3px);
+}
+
+#atlas-dialog {
+  inline-size: min(1080px, calc(100dvw - 1.2rem));
+  max-block-size: min(88dvh, 880px);
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--parchment-light);
+  color: var(--ink-primary);
+  box-shadow: 0 20px 55px rgb(24 14 10 / 0.35);
+}
+
+#atlas-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-shell {
+  display: flex;
+  flex-direction: column;
+  max-block-size: min(88dvh, 880px);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  background: var(--parchment-surface);
+  border-block-end: 1px solid var(--border-sepia);
+}
+
+.dialog-header h1 {
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem);
+}
+
+.close-btn {
+  padding: 0.32rem 0.82rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--parchment-card);
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dialog-body {
+  padding: 1rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.dialog-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+}
+
+.section-heading {
+  font-size: 1rem;
+  color: var(--crimson);
+  margin-block-end: 0.55rem;
+}
+
+/* ==========================================================================
+ * Responsive Breakpoints for Tablet & Mobile PWA Screens
+ * ========================================================================== */
+
+@media (max-width: 1024px) {
+  .atlas-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pedagogy-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .plate-header {
+    padding: 0.38rem 0.6rem;
+    gap: 0.38rem;
+  }
+
+  .plate-subtitle,
+  .continuum-block {
+    display: none;
+  }
+
+  .dock-split-row {
+    grid-template-columns: 1fr;
+  }
+
+  .viewport-top-bar {
+    top: 0.45rem;
+    left: 0.45rem;
+    right: 0.45rem;
+    gap: 0.35rem;
+  }
+
+  .biometric-pill {
+    padding: 0.22rem 0.48rem;
+    gap: 0.45rem;
+  }
+
+  .viewport-bottom-stack {
+    left: 0.45rem;
+    right: 0.45rem;
+    gap: 0.38rem;
+  }
+
+  .controls-dock {
+    padding: 0.45rem 0.6rem;
+    gap: 0.3rem;
+  }
+
+  .scrotal-inspector-card {
+    inline-size: 100%;
+    padding: 0.38rem 0.55rem;
+  }
+
+  .scrotal-inspector-card input[type="range"] {
+    block-size: 1.4rem;
+  }
+
+  .callout-pill {
+    font-size: 0.64rem;
+    padding: 0.1rem 0.32rem;
+    max-inline-size: 35vw;
+  }
+}
