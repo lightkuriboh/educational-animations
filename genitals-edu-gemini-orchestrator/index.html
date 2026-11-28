@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Netter Anatomical Edition — External Genital Homology &amp; Morphogenesis</title>
+<meta name="description" content="High-fidelity procedural 3D biomedical visualization inspired by Netter's Atlas of Human Anatomy (Plates 356–366), featuring natural external genital morphology, physiological arousal mechanics, separated intrascrotal testes/epididymides/spermatic cords, and adjustable scrotal wall opacity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+
+<!-- External 3D & Animation Libraries (Zero Build Step) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body class="atlas-on">
+
+<header>
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>
+    </div>
+    <div class="brand-text">
+      <h1 id="brand-title">External Genital Homology · Netter Atlas Edition</h1>
+      <div id="brand-sub" class="subtitle">Week 7 Primordium &rarr; Neonatal &rarr; Adult Maturation, Arousal &amp; Internal Scrotal Anatomy</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="seg" role="group" aria-label="Rendering style">
+      <button id="btn-style-atlas" class="active" aria-pressed="true" title="Netter Clinical Atlas"><span class="seg-full">Netter Atlas</span><span class="seg-short">Atlas</span></button>
+      <button id="btn-style-clay" aria-pressed="false" title="Embryology Clay"><span class="seg-full">Embryology Clay</span><span class="seg-short">Clay</span></button>
+    </div>
+    <button id="btn-adv" class="ghost-btn adv-btn on" aria-pressed="true" aria-label="Toggle Adult Maturation and Arousal" title="Toggle Adult &amp; Arousal (A)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span id="txt-adv">Adult &amp; Arousal</span>
+    </button>
+    <button id="btn-labels" class="ghost-btn on" aria-pressed="true" aria-label="Toggle anatomical labels" title="Labels (L)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/></svg><span id="txt-labels">Labels</span>
+    </button>
+    <button id="btn-reset" class="ghost-btn" aria-label="Reset camera view" title="Reset view">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span id="txt-reset">Reset View</span>
+    </button>
+    <button id="btn-info" class="ghost-btn info-btn on" aria-pressed="true" aria-label="Toggle Guide Panel" title="Guide (I)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span id="txt-info">Guide</span>
+    </button>
+    <div class="lang-wrap">
+      <select id="lang-select" class="lang-select" aria-label="Select language">
+        <option value="en" selected>EN</option>
+        <option value="vi">VI</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="viewport" class="atlas" aria-label="3D Netter anatomical viewer">
+    <canvas id="gl" aria-label="Interactive 3D anatomical model of human external genitalia and internal male testes"></canvas>
+    <div id="gl-error" role="alert">Failed to load three.js. Check your internet connection and reload.</div>
+
+    <div id="labels" class="show" aria-hidden="true">
+      <svg id="leaders"></svg>
+    </div>
+    <div class="ruler" aria-hidden="true"><span>+6 cm</span><span>+3</span><span>0</span><span>&minus;3</span><span>&minus;6 cm</span></div>
+
+    <div class="hud-tl">
+      <div class="glass stage-card" aria-live="polite">
+        <div id="status-dot" class="dot"></div>
+        <div>
+          <div id="stage-title" class="stage-title"></div>
+          <div id="stage-sub" class="stage-sub"></div>
+        </div>
+        <span id="stage-pct" class="pct">0%</span>
+      </div>
+      <div id="info-card" class="glass info-card">
+        <div class="t"><span id="info-chip" class="chip"></span><span id="info-name"></span></div>
+        <div id="info-body" class="d"></div>
+      </div>
+    </div>
+
+    <div id="legend" class="glass legend">
+      <button id="legend-toggle" class="legend-head" aria-expanded="true">
+        <span id="legend-title">Anatomical Homology</span>
+        <span id="legend-hint" class="hint">Hover / click to isolate structure</span>
+      </button>
+      <div class="legend-list" id="legend-list"></div>
+    </div>
+
+    <div class="glass dock" role="group" aria-label="Playback and anatomical inspection controls">
+      <div class="dock-top">
+        <button id="btn-play" class="round play" aria-label="Play or pause (Space)" title="Play / Pause (Space)">
+          <svg id="ic-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>
+          <svg id="ic-pause" viewBox="0 0 24 24" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        </button>
+        <button id="btn-loop" class="round loopb on" aria-pressed="true" aria-label="Toggle continuous loop" title="Continuous loop">
+          <svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+        </button>
+        <div class="scrub">
+          <input id="scrubber" type="range" min="0" max="1000" value="0" aria-label="Developmental timeline scrubber">
+          <div id="ticks" class="ticks"></div>
+        </div>
+      </div>
+
+      <div id="stages-container" class="stages"></div>
+
+      <div class="dock-controls-grid">
+        <!-- Male Scrotal Wall Opacity Control (Internal Testis & Epididymis Inspector) -->
+        <div id="scrotum-box" class="scrotum-box">
+          <div class="scrotum-header">
+            <span class="scrotum-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <strong id="scrotum-title-text">Scrotal Wall Opacity (Internal Testis Inspector)</strong>
+            </span>
+            <span id="scrotum-badge" class="scrotum-badge">100% Opaque Skin</span>
+          </div>
+          <div class="scrotum-slider-wrap">
+            <span id="scrotum-sub-min" class="arousal-sub">Hidden (0%)</span>
+            <input id="scrotum-opacity-slider" type="range" min="0" max="100" value="100" aria-label="Scrotal wall opacity percentage">
+            <span id="scrotum-sub-max" class="arousal-sub">Opaque (100%)</span>
+          </div>
+          <div class="arousal-presets">
+            <button id="btn-scrotum-100" class="mini-btn scrotum-btn active">Opaque 100%</button>
+            <button id="btn-scrotum-35" class="mini-btn scrotum-btn">Translucent 35%</button>
+            <button id="btn-scrotum-12" class="mini-btn scrotum-btn">Ghost 12%</button>
+            <button id="btn-scrotum-0" class="mini-btn scrotum-btn">Cutaway 0%</button>
+            <span class="kbd-hint">Key: O</span>
+          </div>
+        </div>
+
+        <!-- Physiological Arousal / Vasocongestion & Erection Controls -->
+        <div id="arousal-box" class="arousal-box show">
+          <div class="arousal-header">
+            <span class="arousal-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <strong id="arousal-title-text">Physiological Vasocongestion &amp; Erection (Arousal)</strong>
+            </span>
+            <span id="arousal-badge" class="arousal-badge">Resting / Flaccid (0%)</span>
+          </div>
+          <div class="arousal-slider-wrap">
+            <span id="arousal-sub-min" class="arousal-sub">Resting / Flaccid</span>
+            <input id="arousal-slider" type="range" min="0" max="100" value="0" aria-label="Arousal vasocongestion level">
+            <span id="arousal-sub-max" class="arousal-sub">Peak Arousal / Erect</span>
+          </div>
+          <div class="arousal-presets">
+            <button id="btn-arousal-0" class="mini-btn active" data-val="0">Resting (0%)</button>
+            <button id="btn-arousal-50" class="mini-btn" data-val="50">Plateau (50%)</button>
+            <button id="btn-arousal-100" class="mini-btn" data-val="100">Peak (100%)</button>
+            <button id="btn-arousal-pulse" class="mini-btn" style="margin-left:auto;color:#38bdf8" title="Animate physiological cycle">&#9654; Auto Pulse</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="panel-backdrop" class="panel-backdrop" aria-hidden="true"></div>
+
+  <aside id="panel" aria-label="Netter anatomical guide and embryological homology panel">
+    <button id="btn-panel" class="ptab" aria-label="Toggle educational guide panel" aria-expanded="true" title="Guide (I)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="sheet-handle" aria-hidden="true"></div>
+
+    <div class="panel-header">
+      <div class="panel-header-main">
+        <span id="panel-badge" class="panel-badge">Netter Anatomical Reference</span>
+        <h2 id="panel-title">Embryological Organogenesis &amp; Natural Human Anatomy</h2>
+      </div>
+      <div class="panel-header-actions">
+        <button id="btn-acc-toggle" class="panel-action-btn">Collapse All</button>
+        <button id="btn-panel-close" class="panel-close-btn" aria-label="Close information panel" title="Close guide (Esc)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="inner" id="panel-inner" tabindex="0" role="region" aria-label="Educational panel content">
+      <p id="panel-desc" class="pdesc"></p>
+
+      <div class="acc open" id="acc-matrix"><button aria-expanded="true"><span id="acc-matrix-title">Anatomical Homology Matrix</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="acc-body">
+          <div class="acc-content">
+            <p id="matrix-hint"></p>
+            <div class="table-scroll-wrap" tabindex="0" role="region" aria-label="Homology matrix table">
+              <table id="matrix"><thead><tr><th id="th-tissue">Primordium</th><th id="th-s0">Week 7</th><th id="th-female">Female</th><th id="th-male">Male</th></tr></thead><tbody></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc" id="acc-origins"><button aria-expanded="false"><span id="acc-origins-title">Tissue Origins &amp; Netter Structural Notes</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="acc-body">
+          <div class="acc-content" id="tissue-descs"></div>
+        </div>
+      </div>
+
+      <div class="acc open" id="acc-endocrine"><button aria-expanded="true"><span id="acc-endocrine-title">Endocrine Drivers (SRY &rarr; DHT)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="acc-body">
+          <div class="acc-content" id="endocrine-steps"></div>
+        </div>
+      </div>
+
+      <div class="acc open" id="acc-pubertal"><button aria-expanded="true"><span id="acc-pubertal-title">Pubertal Maturation &amp; Natural Physiology</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="acc-body">
+          <div class="acc-content" id="pubertal-steps"></div>
+        </div>
+      </div>
+
+      <div class="acc" id="acc-clinical"><button aria-expanded="false"><span id="acc-clinical-title">Clinical Correlates</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
+        <div class="acc-body">
+          <div class="acc-content" id="clinical-callouts"></div>
+        </div>
+      </div>
+
+      <p id="panel-notice" class="notice"></p>
+    </div>
+  </aside>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
